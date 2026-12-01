@@ -103,3 +103,10 @@ Comprueba la configuración y que no falten migraciones:
 python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
+
+## API REST de lectura
+
+- `GET /api/productos/` devuelve el catalogo en JSON con codigo 200.
+- `GET /api/productos/<id>/` devuelve el detalle en JSON (200) o 404 si no existe.
+
+Prueba automatizada: `python manage.py test catalogo.test_api`.
