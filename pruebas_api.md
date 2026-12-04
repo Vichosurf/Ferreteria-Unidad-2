@@ -40,11 +40,16 @@ catalogo/test_api.py contiene pruebas para lectura pública, detalle existente e
 
 Ejecutar:
 
-\`\`\`powershell
+```powershell
 python manage.py test catalogo.test_api
 python manage.py test catalogo
-\`\`\`
+```
 
 ## Observaciones de ejecución
 
 **Estado al preparar esta entrega:** la colección y los casos automatizados están preparados, pero los códigos de la columna Obtenido aún requieren ejecución local en el equipo donde se instalará Django y se levantará el servidor. Deben reemplazarse los estados pendientes por los códigos reales y agregar las observaciones correspondientes antes de presentar la evaluación. No se afirma que estas solicitudes hayan sido ejecutadas en un servidor que no estuvo disponible durante esta preparación.
+
+
+## Verificación continua (GitHub Actions)
+
+El repositorio incluye el workflow `.github/workflows/django-ci.yml`. Desde GitHub se puede abrir **Actions → Django API CI → Run workflow**, seleccionar `Vega-ti3041-es4` y ejecutar las comprobaciones automatizadas. Registra el enlace y el resultado del run cuando se haya ejecutado. Mientras no exista una ejecución finalizada, no debe marcarse como aprobado.

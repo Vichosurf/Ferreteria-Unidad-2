@@ -15,6 +15,7 @@ Abre PowerShell en la carpeta donde quieras guardar el proyecto y ejecuta:
 ```powershell
 git clone https://github.com/Vichosurf/Ferreteria-Unidad-2.git
 cd Ferreteria-Unidad-2
+git switch Vega-ti3041-es4
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
@@ -104,15 +105,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 ```
 
-## API REST de lectura
-
-- `GET /api/productos/` devuelve el catalogo en JSON con codigo 200.
-- `GET /api/productos/<id>/` devuelve el detalle en JSON (200) o 404 si no existe.
-
-Prueba automatizada: `python manage.py test catalogo.test_api`.
-
-
-## API REST del catálogo (ES4)
+## API REST del catálogo
 
 La API expone el modelo Producto mediante Django REST Framework y responde en JSON.
 
@@ -130,15 +123,15 @@ La API expone el modelo Producto mediante Django REST Framework y responde en JS
 
 Con el servidor levantado, solicita tokens con un usuario activo (por ejemplo, el superusuario creado localmente):
 
-\`\`\`powershell
+```powershell
 curl.exe -X POST http://127.0.0.1:8000/api/token/ -H "Content-Type: application/json" -d '{"username":"TU_USUARIO","password":"TU_CLAVE"}'
-\`\`\`
+```
 
 Para escribir, incluye el access token en el encabezado Authorization:
 
-\`\`\`powershell
+```powershell
 curl.exe -X POST http://127.0.0.1:8000/api/productos/ -H "Authorization: Bearer TU_ACCESS_TOKEN" -H "Content-Type: application/json" -d '{"nombre":"Taladro API","categoria":"Herramientas eléctricas","precio":49990,"stock":8}'
-\`\`\`
+```
 
 La configuración usa access tokens de 15 minutos, refresh tokens de un día y rotación con revocación del refresh token anterior. La aplicación rest_framework_simplejwt.token_blacklist está habilitada; ejecuta python manage.py migrate después de instalar las dependencias.
 
@@ -154,12 +147,12 @@ ProductoSerializer utiliza el modelo Producto y conserva sus restricciones de no
 
 Ejecuta estas comprobaciones en el entorno local:
 
-\`\`\`powershell
+```powershell
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test catalogo
 python manage.py test catalogo.test_api
-\`\`\`
+```
 
 Importa coleccion_api.postman_collection.json en Postman y configura las variables base_url, username, password y producto_id_existente. Ejecuta las solicitudes en orden. Registra los códigos realmente obtenidos en pruebas_api.md.
 
@@ -171,3 +164,8 @@ No se incluyen credenciales; cada instalación crea su propio superusuario.
 
 
 La API también evita un error interno cuando se intenta eliminar un producto que tiene compras asociadas: responde `409 Conflict` y conserva el registro. Un DELETE de un producto sin compras responde `204 No Content`.
+
+
+### Verificación automática en GitHub Actions
+
+El workflow **Django API CI** está disponible en la pestaña Actions. Se activa con nuevos pushes y pull requests hacia Vega-ti3041-es4. También puede ejecutarse manualmente: abre Actions, selecciona Django API CI, pulsa Run workflow y elige la rama Vega-ti3041-es4. La ejecución comprueba dependencias, configuración, migraciones, carga de la fixture y pruebas de Django. Un archivo de workflow preparado no equivale a una ejecución aprobada; revisa el resultado verde del run antes de presentarlo como evidencia.

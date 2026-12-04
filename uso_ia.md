@@ -51,6 +51,19 @@
 - **Resumen de la respuesta:** Se preparó coleccion_api.postman_collection.json con solicitudes ordenadas, variables para guardar los tokens y el ID generado, y aserciones sobre los códigos HTTP.
 - **Uso y adaptación:** Se incorporó la colección al repositorio y se creó pruebas_api.md con los pasos de ejecución y una tabla para registrar los códigos realmente obtenidos. La colección todavía debe ejecutarse en el entorno local para completar los resultados; no se inventaron respuestas. La API inicial de la etapa de lectura solo exponía GET; al incorporar la escritura se sustituyó la vista de solo lectura por ModelViewSet. No se registran fallos HTTP iniciales porque las solicitudes no se han ejecutado contra un servidor local.
 
+
+### 9. Manejo de eliminación protegida
+
+- **Prompt:** “Revisa el DELETE del recurso Producto. El modelo tiene compras asociadas con protección de borrado; evita que esa condición provoque un error 500 y devuelve una respuesta REST entendible, sin eliminar el producto.”
+- **Resumen de la respuesta:** Se agregó manejo de `ProtectedError` y una respuesta `409 Conflict` cuando el producto tiene compras relacionadas.
+- **Uso y adaptación:** Se conservó el DELETE normal con respuesta `204 No Content` para productos sin compras. Se añadió una prueba automatizada del conflicto y se actualizó README y pruebas_api.md. La prueba está escrita y aún requiere ejecución local.
+
+### 10. Verificación continua de calidad
+
+- **Prompt:** “Agrega un workflow de GitHub Actions para la rama Vega-ti3041-es4 que instale requirements.txt, compruebe Django, verifique migraciones, cargue la fixture y ejecute las pruebas. Permite también iniciarlo manualmente.”
+- **Resumen de la respuesta:** Se creó el workflow Django API CI con eventos push, pull request y ejecución manual.
+- **Uso y adaptación:** Se mantuvo limitado a la rama del proyecto. La automatización está configurada, pero debe ejecutarse desde la pestaña Actions; no se registra un resultado exitoso hasta que GitHub muestre una ejecución completada.
+ 
 ## Parte 2: Explicación personal del proceso
 
 Usé la IA como apoyo para revisar y completar el proyecto de catálogo de Ferretería.
