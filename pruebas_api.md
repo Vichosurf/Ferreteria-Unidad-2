@@ -53,3 +53,14 @@ python manage.py test catalogo
 ## Verificación continua (GitHub Actions)
 
 El repositorio incluye el workflow `.github/workflows/django-ci.yml`. Desde GitHub se puede abrir **Actions → Django API CI → Run workflow**, seleccionar `Vega-ti3041-es4` y ejecutar las comprobaciones automatizadas. Registra el enlace y el resultado del run cuando se haya ejecutado. Mientras no exista una ejecución finalizada, no debe marcarse como aprobado.
+
+
+## Evidencia automatizada Django
+
+En la ejecución de GitHub Actions **#47432620210** (commit `20eb55a`) el job finalizó correctamente. Se instalaron las dependencias, `pip check`, `manage.py check`, la comprobación de migraciones, las migraciones de base de datos y la carga del catálogo finalizaron sin error. La batería ejecutó **49 pruebas Django y obtuvo OK**. Esta ejecución valida el código API y las pruebas automatizadas incorporadas en ese commit.
+
+Registro del run: https://github.com/Vichosurf/Ferreteria-Unidad-2/actions/runs/47432620210
+
+## Evidencia de colección Postman
+
+El workflow ahora ejecuta la colección `coleccion_api.postman_collection.json` con Newman contra un servidor local temporal. Después de la primera ejecución completada de ese nuevo paso, completa la tabla de los 11 requests con los códigos observados y conserva el enlace del run. Hasta que el paso Newman aparezca exitoso, los resultados Postman siguen pendientes aunque las pruebas Django hayan aprobado.

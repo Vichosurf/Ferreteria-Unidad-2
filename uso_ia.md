@@ -64,6 +64,13 @@
 - **Resumen de la respuesta:** Se creó el workflow Django API CI con eventos push, pull request y ejecución manual.
 - **Uso y adaptación:** Se mantuvo limitado a la rama del proyecto. La automatización está configurada, pero debe ejecutarse desde la pestaña Actions; no se registra un resultado exitoso hasta que GitHub muestre una ejecución completada.
  
+
+### 11. Ejecución de la colección Postman en integración continua
+
+- **Prompt:** “Integra la colección Postman existente al workflow de GitHub Actions usando Newman. El job debe crear un superusuario temporal, iniciar Django, ejecutar las 11 solicitudes y publicar el resultado JSON como artefacto. No uses credenciales permanentes.”
+- **Resumen de la respuesta:** Se añadió la instalación de Newman, la creación de un usuario temporal con variables de entorno, el levantamiento del servidor y la ejecución de la colección con un reporte JSON.
+- **Uso y adaptación:** El usuario y la contraseña de CI se definen solo dentro del job, no se guardan en el repositorio ni se reutilizan en la instalación local. La nueva ejecución debe revisarse en Actions; no se anticipan sus resultados.
+ 
 ## Parte 2: Explicación personal del proceso
 
 Usé la IA como apoyo para revisar y completar el proyecto de catálogo de Ferretería.
