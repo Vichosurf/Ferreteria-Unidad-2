@@ -49,21 +49,24 @@
 
 - **Prompt:** “Genera una colección Postman v2.1 para probar http://127.0.0.1:8000/api/productos/ con JWT en /api/token/. Debe incluir: obtención de token, listado, detalle existente, detalle inexistente (404), POST válido, POST inválido (400), PUT, PATCH, DELETE, POST sin token (401) y refresco del token. Usa variables de colección para la URL, credenciales, token y el ID del producto creado. Incluye una prueba automática para el código esperado de cada solicitud.”
 - **Resumen de la respuesta:** Se preparó coleccion_api.postman_collection.json con solicitudes ordenadas, variables para guardar los tokens y el ID generado, y aserciones sobre los códigos HTTP.
-- **Uso y adaptación:** Se incorporó la colección al repositorio y se creó pruebas_api.md con los pasos de ejecución y una tabla para registrar los códigos realmente obtenidos. La colección todavía debe ejecutarse en el entorno local para completar los resultados; no se inventaron respuestas.
+- **Uso y adaptación:** Se incorporó la colección al repositorio y se creó pruebas_api.md con los pasos de ejecución y una tabla para registrar los códigos realmente obtenidos. La colección todavía debe ejecutarse en el entorno local para completar los resultados; no se inventaron respuestas. La API inicial de la etapa de lectura solo exponía GET; al incorporar la escritura se sustituyó la vista de solo lectura por ModelViewSet. No se registran fallos HTTP iniciales porque las solicitudes no se han ejecutado contra un servidor local.
 
 ## Parte 2: Explicación personal del proceso
 
 Usé la IA como apoyo para revisar y completar el proyecto de catálogo de Ferretería.
 Primero trabajé sobre el repositorio que ya tenía creado y mantuve la rama Vega-ti3041-es4.
-Revisé la pauta de la Evaluación Sumativa 4 y la escala de apreciación para identificar las etapas y evidencias solicitadas.
+Revisé la pauta de la Evaluación Sumativa 4 y la escala para identificar las evidencias que debía preparar.
 Comprobé que el proyecto ya tenía Django REST Framework, el serializer y los endpoints GET de productos.
-Después utilicé la orientación de la IA para implementar las operaciones de creación, actualización y eliminación.
+Después utilicé la IA para implementar las operaciones de creación, actualización y eliminación.
 Revisé que las validaciones siguieran los límites de precio, stock y categorías definidos en el modelo.
-También incorporé la autenticación JWT para separar la lectura pública de las operaciones de escritura protegidas.
-Para definir la seguridad consulté la documentación de Django REST Framework y SimpleJWT.
-La IA me ayudó a preparar una colección Postman con los casos que exige la evaluación.
-Adapté las solicitudes para que usaran variables y guardaran el token y el identificador del producto creado.
-Preparé pruebas automatizadas y un archivo para registrar los códigos esperados y obtenidos.
-Debo ejecutar la colección contra mi servidor local y completar los resultados reales antes de entregar.
+También incorporé autenticación JWT para separar la lectura pública de la escritura protegida.
+Para las recomendaciones de seguridad consulté la documentación de Django REST Framework y SimpleJWT.
+La IA me ayudó a preparar una colección Postman con los casos exigidos por la evaluación.
+Adapté las solicitudes para que usaran variables y guardaran los tokens y el ID del producto creado.
+Preparé pruebas automatizadas para la lectura, el CRUD, los errores y la autenticación.
+En la revisión detecté que un producto con compras asociadas no debía eliminarse; agregué una respuesta 409 para evitar un error interno.
+También agregué una verificación continua en GitHub Actions para instalar dependencias, migrar y ejecutar los tests.
+La primera versión de la API solo permitía GET; se amplió a CRUD y luego se protegió la escritura con JWT.
+No registré resultados de ejecución local durante esta preparación, por lo que no inventé pruebas fallidas ni aprobadas.
+Debo ejecutar Postman y la batería de Django en mi equipo, guardar los códigos obtenidos y adaptar este texto a mi experiencia real.
 Aprendí que la IA sirve como copiloto, pero tengo que revisar el código, entender los permisos y comprobar las respuestas.
-Este texto es un borrador en primera persona y debo ajustarlo para que represente exactamente mi experiencia y las pruebas que realicé.

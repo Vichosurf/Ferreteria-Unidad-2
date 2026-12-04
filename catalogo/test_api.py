@@ -3,7 +3,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from .models import Producto
+from .models import Compra, Producto
 
 
 class CatalogoAPILecturaTests(APITestCase):
@@ -85,6 +85,20 @@ class CatalogoAPIJWTTests(APITestCase):
         self.assertTrue(tokens['access'])
         self.assertTrue(tokens['refresh'])
 
+    def test_credenciales_incorrectas_no_entregan_token(self):
+        respuesta = self.client.post(
+            reverse('token_obtain_pair'),
+            {
+                'username': 'usuario_api',
+                'password': 'clave_incorrecta',
+            },
+            format='json',
+        )
+        self.assertEqual(
+            respuesta.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
     def test_refresh_entrega_nuevos_tokens_y_revoca_el_anterior(self):
         tokens = self.obtener_tokens()
         respuesta = self.client.post(
@@ -142,6 +156,21 @@ class CatalogoAPIJWTTests(APITestCase):
         self.assertIn('precio', respuesta.data)
         self.assertIn('stock', respuesta.data)
 
+    def test_post_rechaza_nombre_en_blanco_con_400(self):
+        self.autenticar()
+        respuesta = self.client.post(
+            self.url_listado,
+            {
+                'nombre': '   ',
+                'categoria': 'Herramientas manuales',
+                'precio': 5990,
+                'stock': 5,
+            },
+            format='json',
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('nombre', respuesta.data)
+
     def test_put_actualiza_producto_con_jwt_y_responde_200(self):
         self.autenticar()
         respuesta = self.client.put(
@@ -179,9 +208,24 @@ class CatalogoAPIJWTTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Producto.objects.filter(pk=self.producto.pk).exists())
 
+    def test_delete_producto_con_compras_responde_409_sin_error_500(self):
+        Compra.objects.create(
+            usuario=self.usuario,
+            producto=self.producto,
+            nombre_producto=self.producto.nombre,
+            precio_unitario=self.producto.precio,
+            cantidad=1,
+        )
+        self.autenticar()
+
+        respuesta = self.client.delete(self.url_detalle)
+
+        self.assertEqual(respuesta.status_code, status.HTTP_409_CONFLICT)
+        self.assertIn('detail', respuesta.data)
+        self.assertTrue(Producto.objects.filter(pk=self.producto.pk).exists())
+
     def test_escrituras_sin_token_responden_401(self):
         self.client.credentials()
-        producto_url = self.url_detalle
         datos = {
             'nombre': 'Producto protegido',
             'categoria': 'Herramientas manuales',
@@ -191,9 +235,9 @@ class CatalogoAPIJWTTests(APITestCase):
 
         respuestas = [
             self.client.post(self.url_listado, datos, format='json'),
-            self.client.put(producto_url, datos, format='json'),
-            self.client.patch(producto_url, {'stock': 4}, format='json'),
-            self.client.delete(producto_url),
+            self.client.put(self.url_detalle, datos, format='json'),
+            self.client.patch(self.url_detalle, {'stock': 4}, format='json'),
+            self.client.delete(self.url_detalle),
         ]
 
         for respuesta in respuestas:

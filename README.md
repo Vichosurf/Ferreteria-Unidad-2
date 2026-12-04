@@ -168,3 +168,6 @@ Importa coleccion_api.postman_collection.json en Postman y configura las variabl
 Repositorio: https://github.com/Vichosurf/Ferreteria-Unidad-2  
 Rama: Vega-ti3041-es4  
 No se incluyen credenciales; cada instalación crea su propio superusuario.
+
+
+La API también evita un error interno cuando se intenta eliminar un producto que tiene compras asociadas: responde `409 Conflict` y conserva el registro. Un DELETE de un producto sin compras responde `204 No Content`.

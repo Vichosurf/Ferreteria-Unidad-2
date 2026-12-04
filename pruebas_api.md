@@ -32,10 +32,11 @@ La columna Obtenido debe completarse después de ejecutar cada solicitud contra 
 | 9 | DELETE /api/productos/{{producto_creado_id}}/ con JWT | 204 | Pendiente ejecución local | Pendiente |
 | 10 | POST /api/productos/ sin token | 401 | Pendiente ejecución local | Pendiente |
 | 11 | POST /api/token/refresh/ con refresh vigente | 200 | Pendiente ejecución local | Pendiente |
+| 12 | DELETE de producto con compras asociadas | 409 | Pendiente ejecución local | Pendiente |
 
 ## Pruebas automatizadas incluidas
 
-catalogo/test_api.py contiene pruebas para lectura pública, detalle existente e inexistente, obtención y refresco de tokens, revocación del refresh anterior, creación, actualización completa y parcial, eliminación, validaciones 400 y protección 401 sin token.
+catalogo/test_api.py contiene pruebas para lectura pública, detalle existente e inexistente, obtención y refresco de tokens, revocación del refresh anterior, creación, actualización completa y parcial, eliminación, validaciones 400, protección 401 sin token y conflicto 409 cuando existen compras asociadas.
 
 Ejecutar:
 

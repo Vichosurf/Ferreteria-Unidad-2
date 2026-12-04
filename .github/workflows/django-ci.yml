@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - Vega-ti3041-es4
+  workflow_dispatch:
 
 permissions:
   contents: read
