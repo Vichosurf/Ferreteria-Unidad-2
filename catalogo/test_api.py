@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -14,7 +15,7 @@ class CatalogoAPILecturaTests(APITestCase):
             stock=12,
         )
 
-    def test_listado_responde_json_con_200(self):
+    def test_listado_publico_responde_json_con_200(self):
         respuesta = self.client.get(
             reverse('api:producto-list'),
             HTTP_ACCEPT='application/json',
@@ -24,7 +25,7 @@ class CatalogoAPILecturaTests(APITestCase):
         self.assertEqual(respuesta['Content-Type'], 'application/json')
         self.assertEqual(respuesta.data[0]['nombre'], self.producto.nombre)
 
-    def test_detalle_existente_responde_200(self):
+    def test_detalle_existente_publico_responde_200(self):
         respuesta = self.client.get(
             reverse('api:producto-detail', args=[self.producto.pk]),
             HTTP_ACCEPT='application/json',
@@ -42,8 +43,13 @@ class CatalogoAPILecturaTests(APITestCase):
         self.assertEqual(respuesta.status_code, status.HTTP_404_NOT_FOUND)
 
 
-class CatalogoAPICRUDTests(APITestCase):
+class CatalogoAPIJWTTests(APITestCase):
     def setUp(self):
+        user_model = get_user_model()
+        self.usuario = user_model.objects.create_user(
+            username='usuario_api',
+            password='ClaveApiSegura-2026',
+        )
         self.producto = Producto.objects.create(
             nombre='Martillo CRUD',
             categoria='Herramientas manuales',
@@ -53,7 +59,57 @@ class CatalogoAPICRUDTests(APITestCase):
         self.url_listado = reverse('api:producto-list')
         self.url_detalle = reverse('api:producto-detail', args=[self.producto.pk])
 
-    def test_post_crea_producto_y_responde_201(self):
+    def obtener_tokens(self):
+        respuesta = self.client.post(
+            reverse('token_obtain_pair'),
+            {
+                'username': 'usuario_api',
+                'password': 'ClaveApiSegura-2026',
+            },
+            format='json',
+        )
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertIn('access', respuesta.data)
+        self.assertIn('refresh', respuesta.data)
+        return respuesta.data
+
+    def autenticar(self):
+        tokens = self.obtener_tokens()
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {tokens['access']}"
+        )
+        return tokens
+
+    def test_endpoint_obtiene_token_access_y_refresh(self):
+        tokens = self.obtener_tokens()
+        self.assertTrue(tokens['access'])
+        self.assertTrue(tokens['refresh'])
+
+    def test_refresh_entrega_nuevos_tokens_y_revoca_el_anterior(self):
+        tokens = self.obtener_tokens()
+        respuesta = self.client.post(
+            reverse('token_refresh'),
+            {'refresh': tokens['refresh']},
+            format='json',
+        )
+
+        self.assertEqual(respuesta.status_code, status.HTTP_200_OK)
+        self.assertIn('access', respuesta.data)
+        self.assertIn('refresh', respuesta.data)
+        self.assertNotEqual(respuesta.data['refresh'], tokens['refresh'])
+
+        respuesta_token_anterior = self.client.post(
+            reverse('token_refresh'),
+            {'refresh': tokens['refresh']},
+            format='json',
+        )
+        self.assertEqual(
+            respuesta_token_anterior.status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_post_crea_producto_con_jwt_y_responde_201(self):
+        self.autenticar()
         respuesta = self.client.post(
             self.url_listado,
             {
@@ -69,6 +125,7 @@ class CatalogoAPICRUDTests(APITestCase):
         self.assertTrue(Producto.objects.filter(nombre='Taladro API').exists())
 
     def test_post_rechaza_datos_invalidos_con_400(self):
+        self.autenticar()
         respuesta = self.client.post(
             self.url_listado,
             {
@@ -85,7 +142,8 @@ class CatalogoAPICRUDTests(APITestCase):
         self.assertIn('precio', respuesta.data)
         self.assertIn('stock', respuesta.data)
 
-    def test_put_actualiza_producto_y_responde_200(self):
+    def test_put_actualiza_producto_con_jwt_y_responde_200(self):
+        self.autenticar()
         respuesta = self.client.put(
             self.url_detalle,
             {
@@ -102,7 +160,8 @@ class CatalogoAPICRUDTests(APITestCase):
         self.assertEqual(self.producto.nombre, 'Martillo actualizado')
         self.assertEqual(self.producto.precio, 7990)
 
-    def test_patch_actualiza_parcialmente_producto_y_responde_200(self):
+    def test_patch_actualiza_parcialmente_producto_con_jwt(self):
+        self.autenticar()
         respuesta = self.client.patch(
             self.url_detalle,
             {'stock': 20},
@@ -113,8 +172,36 @@ class CatalogoAPICRUDTests(APITestCase):
         self.producto.refresh_from_db()
         self.assertEqual(self.producto.stock, 20)
 
-    def test_delete_elimina_producto_y_responde_204(self):
+    def test_delete_elimina_producto_con_jwt_y_responde_204(self):
+        self.autenticar()
         respuesta = self.client.delete(self.url_detalle)
 
         self.assertEqual(respuesta.status_code, status.HTTP_204_NO_CONTENT)
         self.assertFalse(Producto.objects.filter(pk=self.producto.pk).exists())
+
+    def test_escrituras_sin_token_responden_401(self):
+        self.client.credentials()
+        producto_url = self.url_detalle
+        datos = {
+            'nombre': 'Producto protegido',
+            'categoria': 'Herramientas manuales',
+            'precio': 9990,
+            'stock': 3,
+        }
+
+        respuestas = [
+            self.client.post(self.url_listado, datos, format='json'),
+            self.client.put(producto_url, datos, format='json'),
+            self.client.patch(producto_url, {'stock': 4}, format='json'),
+            self.client.delete(producto_url),
+        ]
+
+        for respuesta in respuestas:
+            self.assertEqual(
+                respuesta.status_code,
+                status.HTTP_401_UNAUTHORIZED,
+            )
+
+        self.producto.refresh_from_db()
+        self.assertEqual(self.producto.nombre, 'Martillo CRUD')
+        self.assertEqual(self.producto.stock, 12)
