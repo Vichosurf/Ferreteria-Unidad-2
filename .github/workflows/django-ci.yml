@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -44,5 +44,45 @@ jobs:
       - name: Cargar catálogo de ejemplo
         run: python manage.py loaddata productos
 
-      - name: Ejecutar pruebas de la aplicación
+      - name: Ejecutar pruebas automatizadas Django
         run: python manage.py test catalogo --verbosity 2
+
+      - name: Instalar Newman
+        run: npm install --global newman
+
+      - name: Crear superusuario temporal para pruebas de API
+        env:
+          DJANGO_SUPERUSER_USERNAME: ci_admin
+          DJANGO_SUPERUSER_EMAIL: ci_admin@example.invalid
+          DJANGO_SUPERUSER_PASSWORD: CI-Test-Only-Password-2026!
+        run: python manage.py createsuperuser --noinput
+
+      - name: Iniciar servidor Django
+        run: |
+          python manage.py runserver 127.0.0.1:8000 > /tmp/ferreteria-django.log 2>&1 &
+          echo $! > /tmp/ferreteria-django.pid
+
+      - name: Esperar disponibilidad de la API
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/api/productos/ > /dev/null; then
+              echo "La API está disponible."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/ferreteria-django.log
+          exit 1
+
+      - name: Ejecutar colección Postman con Newman
+        run: |
+          mkdir -p artifacts
+          newman run coleccion_api.postman_collection.json             --env-var "base_url=http://127.0.0.1:8000"             --env-var "username=ci_admin"             --env-var "password=CI-Test-Only-Password-2026!"             --env-var "producto_id_existente=1"             --reporters cli,json             --reporter-json-export artifacts/postman-results.json
+
+      - name: Subir resultados de Postman
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ferreteria-es4-postman-results
+          path: artifacts/postman-results.json
+          if-no-files-found: ignore
