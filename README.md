@@ -168,4 +168,7 @@ La API también evita un error interno cuando se intenta eliminar un producto qu
 
 ### Verificación automática en GitHub Actions
 
-El workflow **Django API CI** está disponible en la pestaña Actions. Se activa con nuevos pushes y pull requests hacia Vega-ti3041-es4. También puede ejecutarse manualmente: abre Actions, selecciona Django API CI, pulsa Run workflow y elige la rama Vega-ti3041-es4. La ejecución comprueba dependencias, configuración, migraciones, carga de la fixture y pruebas de Django. Un archivo de workflow preparado no equivale a una ejecución aprobada; revisa el resultado verde del run antes de presentarlo como evidencia.
+El workflow **Django API CI** está disponible en la pestaña Actions. Se activa con nuevos pushes y pull requests hacia Vega-ti3041-es4. También puede ejecutarse manualmente: abre Actions, selecciona Django API CI, pulsa Run workflow y elige la rama Vega-ti3041-es4. La ejecución comprueba dependencias, configuración, migraciones, carga de la fixture y pruebas de Django. La última ejecución aprobada completó 49 pruebas Django y la colección Newman (11 requests, 15 assertions, 0 fallas). Revisa el run y el artefacto JSON para conservar la evidencia.
+
+
+Ejecución CI aprobada: https://github.com/Vichosurf/Ferreteria-Unidad-2/actions/runs/47433171002

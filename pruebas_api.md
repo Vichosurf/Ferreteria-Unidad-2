@@ -21,18 +21,18 @@ La columna Obtenido debe completarse después de ejecutar cada solicitud contra 
 
 | N.º | Solicitud | Esperado | Obtenido | Estado |
 |---:|---|---:|---|---|
-| 1 | POST /api/token/ con credenciales válidas | 200 | Pendiente ejecución local | Pendiente |
-| 2 | GET /api/productos/ sin token | 200 | Pendiente ejecución local | Pendiente |
-| 3 | GET /api/productos/1/ con ID existente | 200 | Pendiente ejecución local | Pendiente |
-| 4 | GET /api/productos/999999/ inexistente | 404 | Pendiente ejecución local | Pendiente |
-| 5 | POST /api/productos/ con JWT y datos válidos | 201 | Pendiente ejecución local | Pendiente |
-| 6 | POST /api/productos/ con datos inválidos | 400 | Pendiente ejecución local | Pendiente |
-| 7 | PUT /api/productos/{{producto_creado_id}}/ con JWT | 200 | Pendiente ejecución local | Pendiente |
-| 8 | PATCH /api/productos/{{producto_creado_id}}/ con JWT | 200 | Pendiente ejecución local | Pendiente |
-| 9 | DELETE /api/productos/{{producto_creado_id}}/ con JWT | 204 | Pendiente ejecución local | Pendiente |
-| 10 | POST /api/productos/ sin token | 401 | Pendiente ejecución local | Pendiente |
-| 11 | POST /api/token/refresh/ con refresh vigente | 200 | Pendiente ejecución local | Pendiente |
-| 12 | DELETE de producto con compras asociadas | 409 | Pendiente ejecución local | Pendiente |
+| 1 | POST /api/token/ con credenciales válidas | 200 | 200 OK | Aprobado - Newman |
+| 2 | GET /api/productos/ sin token | 200 | 200 OK | Aprobado - Newman |
+| 3 | GET /api/productos/1/ con ID existente | 200 | 200 OK | Aprobado - Newman |
+| 4 | GET /api/productos/999999/ inexistente | 404 | 404 Not Found | Aprobado - Newman |
+| 5 | POST /api/productos/ con JWT y datos válidos | 201 | 201 Created | Aprobado - Newman |
+| 6 | POST /api/productos/ con datos inválidos | 400 | 400 Bad Request | Aprobado - Newman |
+| 7 | PUT /api/productos/41/ con JWT | 200 | 200 OK | Aprobado - Newman |
+| 8 | PATCH /api/productos/41/ con JWT | 200 | 200 OK | Aprobado - Newman |
+| 9 | DELETE /api/productos/41/ con JWT | 204 | 204 No Content | Aprobado - Newman |
+| 10 | POST /api/productos/ sin token | 401 | 401 Unauthorized | Aprobado - Newman |
+| 11 | POST /api/token/refresh/ con refresh vigente | 200 | 200 OK | Aprobado - Newman |
+| 12 | DELETE de producto con compras asociadas | 409 | 409 Conflict | Aprobado - Django APITestCase |
 
 ## Pruebas automatizadas incluidas
 
@@ -47,7 +47,7 @@ python manage.py test catalogo
 
 ## Observaciones de ejecución
 
-**Estado al preparar esta entrega:** la colección y los casos automatizados están preparados, pero los códigos de la columna Obtenido aún requieren ejecución local en el equipo donde se instalará Django y se levantará el servidor. Deben reemplazarse los estados pendientes por los códigos reales y agregar las observaciones correspondientes antes de presentar la evaluación. No se afirma que estas solicitudes hayan sido ejecutadas en un servidor que no estuvo disponible durante esta preparación.
+**Resultado de ejecución verificado:** GitHub Actions ejecutó la batería Django y la colección Postman con Newman contra un servidor Django temporal levantado desde esta rama. La batería Django informó `Ran 49 tests ... OK`. Newman ejecutó 11 requests, 11 scripts y 15 assertions; obtuvo 0 requests fallidos y 0 assertions fallidas. El usuario de prueba fue temporal y se creó dentro del job CI. La tabla consigna los códigos observados en el log del run. Para la evidencia de evaluación, el estudiante también puede repetir la colección desde su instalación local y comparar los resultados.
 
 
 ## Verificación continua (GitHub Actions)
@@ -57,10 +57,10 @@ El repositorio incluye el workflow `.github/workflows/django-ci.yml`. Desde GitH
 
 ## Evidencia automatizada Django
 
-En la ejecución de GitHub Actions **#47432620210** (commit `20eb55a`) el job finalizó correctamente. Se instalaron las dependencias, `pip check`, `manage.py check`, la comprobación de migraciones, las migraciones de base de datos y la carga del catálogo finalizaron sin error. La batería ejecutó **49 pruebas Django y obtuvo OK**. Esta ejecución valida el código API y las pruebas automatizadas incorporadas en ese commit.
+En la ejecución de GitHub Actions **#47433171002** (commit `9b248f5`) el job finalizó correctamente. Se instalaron las dependencias, `pip check`, `manage.py check`, la comprobación de migraciones, las migraciones de base de datos y la carga del catálogo finalizaron sin error. La batería ejecutó **49 pruebas Django y obtuvo OK**.
 
-Registro del run: https://github.com/Vichosurf/Ferreteria-Unidad-2/actions/runs/47432620210
+Registro del run: https://github.com/Vichosurf/Ferreteria-Unidad-2/actions/runs/47433171002
 
 ## Evidencia de colección Postman
 
-El workflow ejecuta la colección `coleccion_api.postman_collection.json` con Newman contra un servidor local temporal. La primera ejecución detectó dos defectos en la colección (URL ausentes y scripts con declaraciones const repetidas); se corrigieron las 11 URL y los scripts de prueba. La siguiente ejecución debe completar la tabla con los códigos reales y conservar el enlace del run.
+El workflow ejecutó la colección `coleccion_api.postman_collection.json` con Newman contra un servidor Django temporal. La primera ejecución detectó dos defectos en la colección (URL ausentes y scripts con declaraciones const repetidas); se corrigieron las 11 URL y los scripts de prueba. La segunda ejecución finalizó con 11 requests, 15 assertions y 0 fallas. Los códigos reales están consignados en la tabla.

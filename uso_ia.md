@@ -75,18 +75,17 @@
 
 Usé la IA como apoyo para revisar y completar el proyecto de catálogo de Ferretería.
 Primero trabajé sobre el repositorio que ya tenía creado y mantuve la rama Vega-ti3041-es4.
-Revisé la pauta de la Evaluación Sumativa 4 y la escala para identificar las evidencias que debía preparar.
+Revisé la pauta de la Evaluación Sumativa 4 y la escala para identificar las evidencias solicitadas.
 Comprobé que el proyecto ya tenía Django REST Framework, el serializer y los endpoints GET de productos.
 Después utilicé la IA para implementar las operaciones de creación, actualización y eliminación.
 Revisé que las validaciones siguieran los límites de precio, stock y categorías definidos en el modelo.
 También incorporé autenticación JWT para separar la lectura pública de la escritura protegida.
 Para las recomendaciones de seguridad consulté la documentación de Django REST Framework y SimpleJWT.
 La IA me ayudó a preparar una colección Postman con los casos exigidos por la evaluación.
-Adapté las solicitudes para que usaran variables y guardaran los tokens y el ID del producto creado.
-Preparé pruebas automatizadas para la lectura, el CRUD, los errores y la autenticación.
-En la revisión detecté que un producto con compras asociadas no debía eliminarse; agregué una respuesta 409 para evitar un error interno.
-También agregué una verificación continua en GitHub Actions para instalar dependencias, migrar y ejecutar los tests.
-La primera versión de la API solo permitía GET; se amplió a CRUD y luego se protegió la escritura con JWT.
-No registré resultados de ejecución local durante esta preparación, por lo que no inventé pruebas fallidas ni aprobadas.
-Debo ejecutar Postman y la batería de Django en mi equipo, guardar los códigos obtenidos y adaptar este texto a mi experiencia real.
-Aprendí que la IA sirve como copiloto, pero tengo que revisar el código, entender los permisos y comprobar las respuestas.
+La primera ejecución Newman falló porque faltaban las URL de los requests y había declaraciones const repetidas.
+Revisé los logs, agregué las URL y ajusté los scripts para comprobar directamente los códigos HTTP.
+La segunda ejecución completó 11 solicitudes y 15 aserciones sin fallas.
+La verificación continua también ejecutó 49 pruebas Django y terminó correctamente.
+Agregué una respuesta 409 para impedir que un producto con compras asociadas genere un error interno al borrarlo.
+Aprendí a revisar las respuestas HTTP, la autenticación, las validaciones y la integridad de los datos.
+Antes de entregar debo revisar este texto, mantener solo lo que represente mi experiencia y preparar la explicación del código ante el docente.
