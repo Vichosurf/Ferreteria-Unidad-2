@@ -68,8 +68,8 @@
 ### 11. Ejecución de la colección Postman en integración continua
 
 - **Prompt:** “Integra la colección Postman existente al workflow de GitHub Actions usando Newman. El job debe crear un superusuario temporal, iniciar Django, ejecutar las 11 solicitudes y publicar el resultado JSON como artefacto. No uses credenciales permanentes.”
-- **Resumen de la respuesta:** Se añadió la instalación de Newman, la creación de un usuario temporal con variables de entorno, el levantamiento del servidor y la ejecución de la colección con un reporte JSON.
-- **Uso y adaptación:** El usuario y la contraseña de CI se definen solo dentro del job, no se guardan en el repositorio ni se reutilizan en la instalación local. La nueva ejecución debe revisarse en Actions; no se anticipan sus resultados.
+- **Resumen de la respuesta:** Se añadió la instalación de Newman, la creación de un usuario temporal con variables de entorno, el levantamiento del servidor y la ejecución de la colección con un reporte JSON. La primera ejecución detectó que las solicitudes no tenían URL y que algunos scripts declaraban variables const repetidas; se corrigieron las URL de los 11 requests, se utilizaron variables var y se cambiaron las aserciones a comparaciones directas de pm.response.code.
+- **Uso y adaptación:** El usuario y la contraseña de CI se definen solo dentro del job, no se guardan en el repositorio ni se reutilizan en la instalación local. La segunda ejecución debe revisarse en Actions; no se anticipan sus resultados hasta que termine.
  
 ## Parte 2: Explicación personal del proceso
 

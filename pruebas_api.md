@@ -63,4 +63,4 @@ Registro del run: https://github.com/Vichosurf/Ferreteria-Unidad-2/actions/runs/
 
 ## Evidencia de colección Postman
 
-El workflow ahora ejecuta la colección `coleccion_api.postman_collection.json` con Newman contra un servidor local temporal. Después de la primera ejecución completada de ese nuevo paso, completa la tabla de los 11 requests con los códigos observados y conserva el enlace del run. Hasta que el paso Newman aparezca exitoso, los resultados Postman siguen pendientes aunque las pruebas Django hayan aprobado.
+El workflow ejecuta la colección `coleccion_api.postman_collection.json` con Newman contra un servidor local temporal. La primera ejecución detectó dos defectos en la colección (URL ausentes y scripts con declaraciones const repetidas); se corrigieron las 11 URL y los scripts de prueba. La siguiente ejecución debe completar la tabla con los códigos reales y conservar el enlace del run.

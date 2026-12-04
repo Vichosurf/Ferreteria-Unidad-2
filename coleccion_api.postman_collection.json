@@ -47,6 +47,7 @@
       "name": "01 - Obtener token JWT",
       "request": {
         "method": "POST",
+        "url": "{{base_url}}/api/token/",
         "header": [
           {
             "key": "Accept",
@@ -57,6 +58,9 @@
             "value": "application/json"
           }
         ],
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
@@ -65,9 +69,6 @@
               "language": "json"
             }
           }
-        },
-        "auth": {
-          "type": "noauth"
         }
       },
       "response": [],
@@ -77,12 +78,12 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Credenciales válidas entregan HTTP 200', function () { pm.response.to.have.status(200); });",
-              "const data = pm.response.json();",
-              "pm.expect(data).to.have.property('access');",
-              "pm.expect(data).to.have.property('refresh');",
-              "pm.collectionVariables.set('access_token', data.access);",
-              "pm.collectionVariables.set('refresh_token', data.refresh);"
+              "pm.test('Credenciales válidas entregan HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "var tokenData = pm.response.json();",
+              "pm.expect(tokenData.access).to.be.a('string').and.not.empty;",
+              "pm.expect(tokenData.refresh).to.be.a('string').and.not.empty;",
+              "pm.collectionVariables.set('access_token', tokenData.access);",
+              "pm.collectionVariables.set('refresh_token', tokenData.refresh);"
             ]
           }
         }
@@ -92,6 +93,7 @@
       "name": "02 - Listado público",
       "request": {
         "method": "GET",
+        "url": "{{base_url}}/api/productos/",
         "header": [
           {
             "key": "Accept",
@@ -109,8 +111,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Listado público responde HTTP 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('La respuesta contiene JSON', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); });"
+              "pm.test('Listado público responde HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.test('La respuesta contiene JSON', function () { var contentType = pm.response.headers.get('Content-Type') || ''; pm.expect(contentType.toLowerCase()).to.include('application/json'); });"
             ]
           }
         }
@@ -120,6 +122,7 @@
       "name": "03 - Detalle existente público",
       "request": {
         "method": "GET",
+        "url": "{{base_url}}/api/productos/{{producto_id_existente}}/",
         "header": [
           {
             "key": "Accept",
@@ -137,8 +140,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('El detalle existente responde HTTP 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('El producto incluye sus campos principales', function () { const d=pm.response.json(); pm.expect(d).to.have.property('nombre'); pm.expect(d).to.have.property('categoria'); pm.expect(d).to.have.property('precio'); pm.expect(d).to.have.property('stock'); });"
+              "pm.test('El detalle existente responde HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "pm.test('El producto incluye sus campos principales', function () { var detailData = pm.response.json(); pm.expect(detailData).to.have.property('nombre'); pm.expect(detailData).to.have.property('categoria'); pm.expect(detailData).to.have.property('precio'); pm.expect(detailData).to.have.property('stock'); });"
             ]
           }
         }
@@ -148,6 +151,7 @@
       "name": "04 - Detalle inexistente",
       "request": {
         "method": "GET",
+        "url": "{{base_url}}/api/productos/999999/",
         "header": [
           {
             "key": "Accept",
@@ -165,7 +169,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('El ID inexistente responde HTTP 404', function () { pm.response.to.have.status(404); });"
+              "pm.test('El ID inexistente responde HTTP 404', function () { pm.expect(pm.response.code).to.eql(404); });"
             ]
           }
         }
@@ -175,6 +179,7 @@
       "name": "05 - Crear producto válido con JWT",
       "request": {
         "method": "POST",
+        "url": "{{base_url}}/api/productos/",
         "header": [
           {
             "key": "Accept",
@@ -185,15 +190,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Producto creado desde Postman\",\n  \"categoria\": \"Herramientas manuales\",\n  \"precio\": 12990,\n  \"stock\": 5\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -203,6 +199,15 @@
               "type": "string"
             }
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto creado desde Postman\",\n  \"categoria\": \"Herramientas manuales\",\n  \"precio\": 12990,\n  \"stock\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": [],
@@ -212,10 +217,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('La creación válida responde HTTP 201', function () { pm.response.to.have.status(201); });",
-              "const d = pm.response.json();",
-              "pm.expect(d).to.have.property('id');",
-              "pm.collectionVariables.set('producto_creado_id', d.id);"
+              "pm.test('La creación válida responde HTTP 201', function () { pm.expect(pm.response.code).to.eql(201); });",
+              "var createdData = pm.response.json();",
+              "pm.expect(createdData).to.have.property('id');",
+              "pm.collectionVariables.set('producto_creado_id', createdData.id);"
             ]
           }
         }
@@ -225,6 +230,7 @@
       "name": "06 - Rechazar producto inválido con JWT",
       "request": {
         "method": "POST",
+        "url": "{{base_url}}/api/productos/",
         "header": [
           {
             "key": "Accept",
@@ -235,15 +241,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Producto inválido\",\n  \"categoria\": \"Categoría inexistente\",\n  \"precio\": 500,\n  \"stock\": 80\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -253,6 +250,15 @@
               "type": "string"
             }
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto inválido\",\n  \"categoria\": \"Categoría inexistente\",\n  \"precio\": 500,\n  \"stock\": 80\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": [],
@@ -262,11 +268,11 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Los datos inválidos responden HTTP 400', function () { pm.response.to.have.status(400); });",
-              "const d = pm.response.json();",
-              "pm.expect(d).to.have.property('categoria');",
-              "pm.expect(d).to.have.property('precio');",
-              "pm.expect(d).to.have.property('stock');"
+              "pm.test('Los datos inválidos responden HTTP 400', function () { pm.expect(pm.response.code).to.eql(400); });",
+              "var invalidData = pm.response.json();",
+              "pm.expect(invalidData).to.have.property('categoria');",
+              "pm.expect(invalidData).to.have.property('precio');",
+              "pm.expect(invalidData).to.have.property('stock');"
             ]
           }
         }
@@ -276,6 +282,7 @@
       "name": "07 - Actualizar producto con PUT y JWT",
       "request": {
         "method": "PUT",
+        "url": "{{base_url}}/api/productos/{{producto_creado_id}}/",
         "header": [
           {
             "key": "Accept",
@@ -286,15 +293,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Producto actualizado con PUT\",\n  \"categoria\": \"Herramientas manuales\",\n  \"precio\": 14990,\n  \"stock\": 7\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -304,6 +302,15 @@
               "type": "string"
             }
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto actualizado con PUT\",\n  \"categoria\": \"Herramientas manuales\",\n  \"precio\": 14990,\n  \"stock\": 7\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": [],
@@ -313,7 +320,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('PUT responde HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('PUT responde HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
               "pm.test('PUT guarda el nombre enviado', function () { pm.expect(pm.response.json().nombre).to.eql('Producto actualizado con PUT'); });"
             ]
           }
@@ -324,6 +331,7 @@
       "name": "08 - Actualizar parcialmente con PATCH y JWT",
       "request": {
         "method": "PATCH",
+        "url": "{{base_url}}/api/productos/{{producto_creado_id}}/",
         "header": [
           {
             "key": "Accept",
@@ -334,15 +342,6 @@
             "value": "application/json"
           }
         ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"stock\": 9\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
         "auth": {
           "type": "bearer",
           "bearer": [
@@ -352,6 +351,15 @@
               "type": "string"
             }
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stock\": 9\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       },
       "response": [],
@@ -361,7 +369,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('PATCH responde HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('PATCH responde HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
               "pm.test('PATCH actualiza el stock', function () { pm.expect(pm.response.json().stock).to.eql(9); });"
             ]
           }
@@ -372,6 +380,7 @@
       "name": "09 - Eliminar producto con JWT",
       "request": {
         "method": "DELETE",
+        "url": "{{base_url}}/api/productos/{{producto_creado_id}}/",
         "header": [
           {
             "key": "Accept",
@@ -396,7 +405,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('DELETE responde HTTP 204', function () { pm.response.to.have.status(204); });"
+              "pm.test('DELETE responde HTTP 204', function () { pm.expect(pm.response.code).to.eql(204); });"
             ]
           }
         }
@@ -406,6 +415,7 @@
       "name": "10 - Escritura sin token",
       "request": {
         "method": "POST",
+        "url": "{{base_url}}/api/productos/",
         "header": [
           {
             "key": "Accept",
@@ -416,6 +426,9 @@
             "value": "application/json"
           }
         ],
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombre\": \"Intento sin token\",\n  \"categoria\": \"Herramientas manuales\",\n  \"precio\": 9990,\n  \"stock\": 2\n}",
@@ -424,9 +437,6 @@
               "language": "json"
             }
           }
-        },
-        "auth": {
-          "type": "noauth"
         }
       },
       "response": [],
@@ -436,7 +446,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('La escritura sin token responde HTTP 401', function () { pm.response.to.have.status(401); });"
+              "pm.test('La escritura sin token responde HTTP 401', function () { pm.expect(pm.response.code).to.eql(401); });"
             ]
           }
         }
@@ -446,6 +456,7 @@
       "name": "11 - Refrescar token JWT",
       "request": {
         "method": "POST",
+        "url": "{{base_url}}/api/token/refresh/",
         "header": [
           {
             "key": "Accept",
@@ -456,6 +467,9 @@
             "value": "application/json"
           }
         ],
+        "auth": {
+          "type": "noauth"
+        },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}",
@@ -464,9 +478,6 @@
               "language": "json"
             }
           }
-        },
-        "auth": {
-          "type": "noauth"
         }
       },
       "response": [],
@@ -476,12 +487,12 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('El refresco válido responde HTTP 200', function () { pm.response.to.have.status(200); });",
-              "const d = pm.response.json();",
-              "pm.expect(d).to.have.property('access');",
-              "pm.expect(d).to.have.property('refresh');",
-              "pm.collectionVariables.set('access_token', d.access);",
-              "pm.collectionVariables.set('refresh_token', d.refresh);"
+              "pm.test('El refresco válido responde HTTP 200', function () { pm.expect(pm.response.code).to.eql(200); });",
+              "var refreshedData = pm.response.json();",
+              "pm.expect(refreshedData.access).to.be.a('string').and.not.empty;",
+              "pm.expect(refreshedData.refresh).to.be.a('string').and.not.empty;",
+              "pm.collectionVariables.set('access_token', refreshedData.access);",
+              "pm.collectionVariables.set('refresh_token', refreshedData.refresh);"
             ]
           }
         }
