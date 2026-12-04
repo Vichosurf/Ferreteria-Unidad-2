@@ -32,23 +32,38 @@
 - **Resumen de la respuesta:** Se agregó el guardado de productos por usuario, una vista para consultarlos y quitarlos, el acceso visual a notificaciones, avisos en el footer y tarjetas para cada compra del historial.
 - **Uso y adaptación:** Revisé el modelo existente de avisos, agregué el modelo `ProductoGuardado` con restricción para evitar duplicados, incorporé migración y probé los flujos de guardar, quitar, notificar y mostrar compras.
 
+
+### 6. Implementación de CRUD en la API REST
+
+- **Prompt:** “Revisa el proyecto de Ferretería de la rama Vega-ti3041-es4 y completa los endpoints POST, PUT/PATCH y DELETE del recurso Producto, usando un serializer del modelo y respetando las validaciones existentes.”
+- **Resumen de la respuesta:** Se utilizó ModelViewSet para exponer las operaciones CRUD y ModelSerializer para convertir los productos a JSON y validar los datos.
+- **Uso y adaptación:** Se mantuvieron los campos y límites establecidos por el modelo Producto. Se agregaron pruebas automatizadas para creación, actualización, eliminación y rechazo de datos inválidos. No se modificó la base de datos ni se agregaron campos nuevos.
+
+### 7. Autenticación JWT y seguridad
+
+- **Prompt:** “Configura SimpleJWT para obtener y refrescar tokens. Mantén públicos los GET y exige un token Bearer válido para POST, PUT, PATCH y DELETE. Recomienda medidas de seguridad y contrástalas con la documentación oficial.”
+- **Resumen de la respuesta:** Se propuso usar JWTAuthentication, IsAuthenticated para escritura y AllowAny para lectura. Se configuró una duración breve para el access token, renovación del refresh token y revocación del token anterior. La matriz pública consultada de SimpleJWT no incluye Django 6.1 y DRF 3.18, versiones fijadas en el repositorio; la combinación debe probarse localmente.
+- **Uso y adaptación:** Se agregaron las rutas /api/token/ y /api/token/refresh/, la aplicación de lista de revocación y pruebas para los casos autenticados y no autenticados. Las recomendaciones se contrastaron con la documentación oficial de permisos y serializers de DRF y los ajustes de SimpleJWT; sus enlaces y la advertencia de compatibilidad quedaron anotados en el README.
+
+### 8. Colección de pruebas de la API generada con IA
+
+- **Prompt:** “Genera una colección Postman v2.1 para probar http://127.0.0.1:8000/api/productos/ con JWT en /api/token/. Debe incluir: obtención de token, listado, detalle existente, detalle inexistente (404), POST válido, POST inválido (400), PUT, PATCH, DELETE, POST sin token (401) y refresco del token. Usa variables de colección para la URL, credenciales, token y el ID del producto creado. Incluye una prueba automática para el código esperado de cada solicitud.”
+- **Resumen de la respuesta:** Se preparó coleccion_api.postman_collection.json con solicitudes ordenadas, variables para guardar los tokens y el ID generado, y aserciones sobre los códigos HTTP.
+- **Uso y adaptación:** Se incorporó la colección al repositorio y se creó pruebas_api.md con los pasos de ejecución y una tabla para registrar los códigos realmente obtenidos. La colección todavía debe ejecutarse en el entorno local para completar los resultados; no se inventaron respuestas.
+
 ## Parte 2: Explicación personal del proceso
 
-Usé la IA como apoyo para avanzar en mi catálogo sin dejar de revisar cada cambio.
-Primero le pedí orientación para organizar la navegación y separar las opciones de clientes y administradores.
-La propuesta inicial me sirvió como base, pero tuve que corregir enlaces y comprobar las rutas en Django.
-También solicité ayuda para asociar las imágenes con el nombre exacto de cada producto.
-Revisé el fixture y confirmé que “Newer Hammer” no correspondía a un registro existente.
-Para el CRUD utilicé la orientación sobre formularios, vistas y confirmación antes de eliminar.
-Después pedí apoyo para construir los reportes usando consultas del ORM.
-La respuesta me ayudó a usar `annotate`, `Count`, `Avg`, `Sum`, `filter` y `order_by` en las vistas.
-Comprobé que los resultados de los reportes coincidieran con los datos guardados en la base de datos.
-Para el carro solicité una solución basada en sesiones y revisé especialmente la reserva de stock.
-Tuve que corregir la lógica para devolver unidades al quitar productos o reducir cantidades.
-También verifiqué que el pago no descontara nuevamente el stock que ya estaba reservado.
-En el formulario de clientes revisé las validaciones, el correo válido, el mensaje mínimo y el token CSRF.
-Los cambios visuales del administrador y el nuevo logo los adapté después de probar las plantillas.
-Las respuestas que funcionaron directamente fueron algunas estructuras de vistas y consultas, pero revisé todas las rutas.
-Aprendí que la IA sirve como guía, pero debo probar, entender el ORM y comprobar que cada función cumpla la pauta.
-En la última mejora pedí una forma de guardar productos y mostrar mejor las notificaciones y el historial.
-La propuesta me sirvió como base, pero adapté el modelo para evitar productos guardados duplicados por usuario.
+Usé la IA como apoyo para revisar y completar el proyecto de catálogo de Ferretería.
+Primero trabajé sobre el repositorio que ya tenía creado y mantuve la rama Vega-ti3041-es4.
+Revisé la pauta de la Evaluación Sumativa 4 y la escala de apreciación para identificar las etapas y evidencias solicitadas.
+Comprobé que el proyecto ya tenía Django REST Framework, el serializer y los endpoints GET de productos.
+Después utilicé la orientación de la IA para implementar las operaciones de creación, actualización y eliminación.
+Revisé que las validaciones siguieran los límites de precio, stock y categorías definidos en el modelo.
+También incorporé la autenticación JWT para separar la lectura pública de las operaciones de escritura protegidas.
+Para definir la seguridad consulté la documentación de Django REST Framework y SimpleJWT.
+La IA me ayudó a preparar una colección Postman con los casos que exige la evaluación.
+Adapté las solicitudes para que usaran variables y guardaran el token y el identificador del producto creado.
+Preparé pruebas automatizadas y un archivo para registrar los códigos esperados y obtenidos.
+Debo ejecutar la colección contra mi servidor local y completar los resultados reales antes de entregar.
+Aprendí que la IA sirve como copiloto, pero tengo que revisar el código, entender los permisos y comprobar las respuestas.
+Este texto es un borrador en primera persona y debo ajustarlo para que represente exactamente mi experiencia y las pruebas que realicé.

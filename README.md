@@ -110,3 +110,61 @@ python manage.py makemigrations --check --dry-run
 - `GET /api/productos/<id>/` devuelve el detalle en JSON (200) o 404 si no existe.
 
 Prueba automatizada: `python manage.py test catalogo.test_api`.
+
+
+## API REST del catálogo (ES4)
+
+La API expone el modelo Producto mediante Django REST Framework y responde en JSON.
+
+| Método | Ruta | Acceso | Respuesta esperada |
+|---|---|---|---|
+| GET | /api/productos/ | Público | 200; listado |
+| GET | /api/productos/<id>/ | Público | 200 o 404 |
+| POST | /api/productos/ | JWT requerido | 201 o 400 |
+| PUT/PATCH | /api/productos/<id>/ | JWT requerido | 200, 400 o 404 |
+| DELETE | /api/productos/<id>/ | JWT requerido | 204 o 404 |
+| POST | /api/token/ | Credenciales | 200 con access y refresh, o 401 |
+| POST | /api/token/refresh/ | Refresh token | 200 con tokens nuevos, o 401 |
+
+### Obtener un token
+
+Con el servidor levantado, solicita tokens con un usuario activo (por ejemplo, el superusuario creado localmente):
+
+\`\`\`powershell
+curl.exe -X POST http://127.0.0.1:8000/api/token/ -H "Content-Type: application/json" -d '{"username":"TU_USUARIO","password":"TU_CLAVE"}'
+\`\`\`
+
+Para escribir, incluye el access token en el encabezado Authorization:
+
+\`\`\`powershell
+curl.exe -X POST http://127.0.0.1:8000/api/productos/ -H "Authorization: Bearer TU_ACCESS_TOKEN" -H "Content-Type: application/json" -d '{"nombre":"Taladro API","categoria":"Herramientas eléctricas","precio":49990,"stock":8}'
+\`\`\`
+
+La configuración usa access tokens de 15 minutos, refresh tokens de un día y rotación con revocación del refresh token anterior. La aplicación rest_framework_simplejwt.token_blacklist está habilitada; ejecuta python manage.py migrate después de instalar las dependencias.
+
+La implementación se contrastó con la [guía de permisos de DRF](https://www.django-rest-framework.org/api-guide/permissions/), la [guía de serializers y validación de DRF](https://www.django-rest-framework.org/api-guide/serializers/) y la [documentación de configuración de SimpleJWT](https://django-rest-framework-simplejwt.readthedocs.io/en/stable/settings.html). La matriz publicada de versiones oficialmente soportadas por SimpleJWT no incluye Django 6.1 ni DRF 3.18, que son las versiones fijadas en este proyecto. Por tanto, la compatibilidad de esa combinación debe validarse ejecutando las pruebas localmente y no se presenta como oficialmente certificada.
+
+**Seguridad:** no guardes contraseñas ni tokens en el repositorio. En producción, configura DJANGO_SECRET_KEY como variable de entorno, desactiva DEBUG y utiliza HTTPS. La clave de desarrollo de respaldo no debe utilizarse en producción.
+
+### Validaciones
+
+ProductoSerializer utiliza el modelo Producto y conserva sus restricciones de nombre, categoría, precio y stock; además, limpia los espacios al inicio y final del nombre. Los datos inválidos deben producir 400 Bad Request con errores por campo.
+
+## Pruebas de la ES4
+
+Ejecuta estas comprobaciones en el entorno local:
+
+\`\`\`powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test catalogo
+python manage.py test catalogo.test_api
+\`\`\`
+
+Importa coleccion_api.postman_collection.json en Postman y configura las variables base_url, username, password y producto_id_existente. Ejecuta las solicitudes en orden. Registra los códigos realmente obtenidos en pruebas_api.md.
+
+## Trazabilidad ES4
+
+Repositorio: https://github.com/Vichosurf/Ferreteria-Unidad-2  
+Rama: Vega-ti3041-es4  
+No se incluyen credenciales; cada instalación crea su propio superusuario.
