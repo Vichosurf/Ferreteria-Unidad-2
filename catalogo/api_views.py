@@ -1,4 +1,4 @@
-from rest_framework.permissions import AllowAny
+from rest_framework import permissions
 from rest_framework.viewsets import ModelViewSet
 
 from .models import Producto
@@ -6,8 +6,14 @@ from .serializers import ProductoSerializer
 
 
 class ProductoViewSet(ModelViewSet):
-    """Expone operaciones CRUD para el recurso Producto."""
+    """Lectura pública y operaciones de escritura protegidas por JWT."""
 
     queryset = Producto.objects.all()
     serializer_class = ProductoSerializer
-    permission_classes = (AllowAny,)
+
+    def get_permissions(self):
+        if self.request.method in permissions.SAFE_METHODS:
+            permission_classes = (permissions.AllowAny,)
+        else:
+            permission_classes = (permissions.IsAuthenticated,)
+        return [permission() for permission in permission_classes]
